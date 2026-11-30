@@ -10,7 +10,6 @@ emilkowalski/skills find-animation-opportunities
 emilkowalski/skills improve-animations
 emilkowalski/skills mobile-native
 emilkowalski/skills review-animations
-mattpocock/skills code-review
 mattpocock/skills domain-modeling
 mattpocock/skills grill-me
 mattpocock/skills grill-with-docs
