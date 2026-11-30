@@ -30,18 +30,20 @@ android-rec() {
   local remote="/sdcard/android-rec-$$.mp4"
 
   # Ctrl+C must stop the recording on the phone, not this function: the pull below still has to run.
+  # It stays ignored until the end, so a second Ctrl+C while saving can't cut the pull off.
   setopt localtraps
   trap ':' INT
   echo "Recording to $file. Press Ctrl+C to stop."
   adb shell screenrecord "$remote"
-  trap - INT
 
+  echo "Saving…"
   sleep 1 # lets the phone finish writing the file
   if adb pull "$remote" "$file" >/dev/null; then
     adb shell rm "$remote"
     [[ -s "$file" ]] || echo "The video is empty. Is the phone screen on?" >&2
     echo "Saved $file"
   else
+    rm -f "$file"
     echo "Pull failed. The video is still on the phone at $remote" >&2
     return 1
   fi

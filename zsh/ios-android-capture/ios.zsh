@@ -75,6 +75,10 @@ ios-rec() {
   # afterwards: record to a temporary file, then rename it.
   local stamp=$(date +%Y-%m-%d_%H-%M-%S)
   local tmp="$dir/.ios-rec-$$.mov" picked="$dir/.ios-rec-$$.device"
+  # Ctrl+C is for the recorder, which finishes the file itself. This function must ignore it, or
+  # zsh stops here after the recorder exits and the file keeps its temporary name.
+  setopt localtraps
+  trap ':' INT
   echo "Waiting for the iPhone…"
   if ! IOS_REC_PICKED="$picked" "$bin" "$tmp" ${IOS_DEVICE:+"$IOS_DEVICE"}; then
     rm -f "$tmp" "$picked"
