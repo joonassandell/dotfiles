@@ -7,7 +7,7 @@ My common workflows for coding agents (Hermes, Claude and any other agent). The 
 1. `/issue <issue-description>`
 2. Optional: `/grill-me` (or `/grill-with-docs`)
 3. Build, the agent commits as it goes
-4. `/review`, plus `/spec-review <base>` when needed
+4. `/code-review`, plus `/spec-review <base>` when needed
 5. `/fold`
 6. `/pr`, then push and create the PR
 
@@ -23,7 +23,7 @@ My common workflows for coding agents (Hermes, Claude and any other agent). The 
 2. `/issue <ID>`
 3. Optional: `/grill-me` (or `/grill-with-docs`)
 4. Build, the agent commits as it goes
-5. `/review`, plus `/spec-review <base>` when needed
+5. `/code-review`, plus `/spec-review <base>` when needed
 6. `/fold`
 7. `/pr`, then push and create the PR
 8. `/cleanup <ID>` once done
@@ -35,7 +35,7 @@ My common workflows for coding agents (Hermes, Claude and any other agent). The 
 1. **Describe the task.** `/issue <description>`. In the orchestrator it gets its own worktree and a Claude agent; in a plain Claude or Hermes session in the repo, the work starts on a new branch right there. Either way the branch comes from `<base>` and is named `<prefix>/<short-kebab-name>`.
 2. **Shape the idea (optional).** `/grill-me` when the task is unclear or big. It writes no files. Use `/grill-with-docs` in repos that keep domain docs, since it also writes `GLOSSARY.md` and ADRs as it goes.
 3. **Build.** The agent commits as it goes, without asking: one atomic [Conventional Commit](https://www.conventionalcommits.org) per logical change, and small follow-up tweaks as `fixup!` commits on the commit they belong to.
-4. **Review.** `/review` and, when the issue matters, `/spec-review <base>`, in the agent's own chat when in a worktree. `/review` is Claude Code's built-in bug review (an alias of its `/code-review`): it runs on my own plan, follows `CLAUDE.md`, and `--fix` applies the findings. `/spec-review <base>` is Matt Pocock's `code-review` skill, copied into `agents/skills/` under a new name so it no longer hides the built-in one. It reviews the diff on two axes, Standards (does it follow the repo's documented standards) and Spec (does it do what the issue or spec asked), in parallel sub-agents, reported separately and never merged into one verdict.
+4. **Review.** `/code-review` and, when the issue matters, `/spec-review <base>`, in the agent's own chat when in a worktree. `/code-review` is Claude Code's built-in bug review (`/review` is an alias): it runs on my own plan, follows `CLAUDE.md`, and `--fix` applies the findings. `/spec-review <base>` is Matt Pocock's `code-review` skill, copied into `agents/skills/` under a new name so it no longer hides the built-in one. It reviews the diff on two axes, Standards (does it follow the repo's documented standards) and Spec (does it do what the issue or spec asked), in parallel sub-agents, reported separately and never merged into one verdict.
 5. **Fold.** `/fold`, after the review's fixes are committed: it folds each fix into the commit it fixes, so reviewers read a clean history. Fixes that don't belong to this branch's commits stay as they are.
 6. **PR.** `/pr` writes the PR body: a summary as a small visual, evidence that it works, and merge danger (one-way or two-way door, and the blast radius). Then the agent shows the draft, waits for my approval, pushes and creates the PR. For a private project, I can ask for a local merge instead of a PR: rebase on `<base>`, fast-forward merge, push if there is a remote, delete the branch.
 
