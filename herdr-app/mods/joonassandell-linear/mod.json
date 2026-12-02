@@ -1,0 +1,21 @@
+{
+  "place": "none",
+  "title": "Linear",
+  "palette": [
+    {
+      "title": "Linear",
+      "command": "tab.new",
+      "args": {
+        "name": "Linear",
+        "mod": "joonassandell-linear"
+      },
+      "words": "issues tasks"
+    }
+  ],
+  "link_handlers": [
+    {
+      "kind": "url",
+      "pattern": "^https://linear\\.app/"
+    }
+  ]
+}

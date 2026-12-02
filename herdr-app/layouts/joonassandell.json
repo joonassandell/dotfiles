@@ -193,5 +193,6 @@
     "color": "border"
   },
   "titlebar": "none",
-  "traffic_lights": [16, 16]
+  "traffic_lights": [16, 16],
+  "link_handlers": ["joonassandell-linear"]
 }

@@ -4,12 +4,13 @@
 // the terminal's title, the folder, and the agent's status; buttons split, zoom and close
 // this pane. Props from the app: { pane, terminal }. Click: focus the pane.
 //
-// Herdr's stock `pane` mod (0.1.18), except that a click on the folder opens it in Finder.
+// Herdr's stock `pane` mod (0.1.18), except that a click on the folder opens it in Finder,
+// and a Linear pane showing an issue from its list gets a back arrow (joonassandell-linear).
 // The split, zoom and close icons still come from the stock mod's folder.
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, layout, exec } from "herdr";
+import { panes, props, run, theme, home, layout, exec, shared, setShared } from "herdr";
 
 // Match the first visible tab frame, including the active child of a stack.
 function paneFrame(node) {
@@ -81,6 +82,10 @@ export default class Pane extends View {
       .text_size(12)
       .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })
       .on_click(() => run("pane.focus", { pane }))
+      .when(Boolean((shared("joonassandell-linear.back") ?? {})[pane]), (el) => el.child(div().id(`ph-back-${pane}`)
+        .px(4).rounded(4).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground))
+        .on_click((_e, cx) => { cx.stop_propagation(); setShared("joonassandell-linear.goBack", { pane, at: Date.now() }); })
+        .child("←")))
       .when(Boolean(pic), (el) => el.child(pic))
       .child(div().flex_none().truncate().max_w(260).font_medium().text_color(t.foreground).child(name))
       .child(div().flex_1().min_w(0).child(div().id(`ph-folder-${pane}`).max_w_full().truncate().text_color(t.dim)
