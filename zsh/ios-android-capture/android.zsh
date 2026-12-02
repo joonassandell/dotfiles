@@ -1,5 +1,6 @@
 # Record or screenshot the Android screen and save it on this Mac:
-#   android-rec [name]    video. Press Ctrl+C to stop. The phone limits one recording to 3 minutes.
+#   android-rec [--raw] [name]    video, recompressed smaller (--raw keeps the phone's file). Press
+#                                 Ctrl+C to stop. The phone limits one recording to 3 minutes.
 #   android-shot [name]   screenshot
 # Without a name the file is <model>_<date>_<time>, for example pixel-8a_2026-11-20_14-41-10.mp4.
 #
@@ -23,7 +24,8 @@ _android-prefix() {
 }
 
 android-rec() {
-  local dir
+  local dir raw
+  [[ "$1" == --raw ]] && { raw=1; shift; }
   dir=$(_android-capture-dir) || return 1
 
   local file="$dir/${1:-$(_android-prefix)_$(date +%Y-%m-%d_%H-%M-%S)}.mp4"
@@ -40,7 +42,11 @@ android-rec() {
   sleep 1 # lets the phone finish writing the file
   if adb pull "$remote" "$file" >/dev/null; then
     adb shell rm "$remote"
-    [[ -s "$file" ]] || echo "The video is empty. Is the phone screen on?" >&2
+    if [[ -s "$file" ]]; then
+      [[ -z "$raw" ]] && file=$(_ios-android-capture-compress "$file" "$file")
+    else
+      echo "The video is empty. Is the phone screen on?" >&2
+    fi
     echo "Saved $file"
   else
     rm -f "$file"

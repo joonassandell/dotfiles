@@ -1,8 +1,9 @@
 # Record or screenshot a physical iPhone and save it on this Mac:
-#   ios-rec [name]    video (.mov). Needs a USB cable. Press Ctrl+C to stop.
+#   ios-rec [--raw] [name]    video (.mp4, compressed; --raw keeps the original .mov). Needs a USB
+#                             cable. Press Ctrl+C to stop.
 #   ios-shot [name]   screenshot. Works over USB or Wi-Fi.
 # The folder is set in capture.zsh. Both need Xcode and an unlocked phone.
-# Without a name the file is <model>_<date>_<time>, for example iphone-14-pro_2026-11-20_14-41-10.mov.
+# Without a name the file is <model>_<date>_<time>, for example iphone-14-pro_2026-11-20_14-41-10.mp4.
 #
 # Which phone: IOS_DEVICE (its name, see `xcrun devicectl list devices`).
 # If it is not set, the one connected phone is used. With several connected, it asks which one.
@@ -60,6 +61,8 @@ for d in json.load(sys.stdin)["result"]["devices"]:
 }
 
 ios-rec() {
+  local raw
+  [[ "$1" == --raw ]] && { raw=1; shift; }
   local dir
   dir=$(_ios-android-capture-dir) || return 1
 
@@ -86,7 +89,9 @@ ios-rec() {
   fi
   local file="$dir/${1:-$(_ios-prefix "$(<"$picked")")_$stamp}.mov"
   rm -f "$picked"
-  mv "$tmp" "$file" && echo "Saved $file"
+  mv "$tmp" "$file" || return 1
+  [[ -z "$raw" ]] && file=$(_ios-android-capture-compress "$file" "${file:r}.mp4")
+  echo "Saved $file"
 }
 
 ios-shot() {

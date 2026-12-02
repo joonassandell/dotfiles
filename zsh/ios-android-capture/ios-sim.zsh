@@ -1,6 +1,6 @@
 # Record or screenshot an iOS Simulator and save it on this Mac, like ios-rec and ios-shot do
 # for a real iPhone:
-#   ios-rec-sim [name]    video (.mov). Press Ctrl+C to stop.
+#   ios-rec-sim [--raw] [name]    video (.mp4, compressed; --raw keeps the original .mov). Ctrl+C stops.
 #   ios-shot-sim [name]   screenshot (.png).
 # The folder is set in capture.zsh. Needs Xcode.
 # Without a name the file is <model>-simulator_<date>_<time>, for example iphone-17-simulator_2026-11-26_16-02-11.png.
@@ -56,7 +56,8 @@ ios-shot-sim() {
 }
 
 ios-rec-sim() {
-  local dir sim
+  local dir sim raw
+  [[ "$1" == --raw ]] && { raw=1; shift; }
   dir=$(_ios-android-capture-dir) || return 1
   sim=$(_ios-sim) || return 1
 
@@ -70,6 +71,7 @@ ios-rec-sim() {
   wait $pid; wait $pid 2>/dev/null
   trap - INT
   if [[ -s "$file" ]]; then
+    [[ -z "$raw" ]] && file=$(_ios-android-capture-compress "$file" "${file:r}.mp4")
     echo "Saved $file"
   else
     rm -f "$file"
